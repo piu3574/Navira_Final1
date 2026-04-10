@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { motion } from 'motion/react';
-import { ShieldCheck, ShieldAlert, Trophy, ChevronRight, Volume2, ArrowRight, Lock, Scroll, Bell } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, Trophy, ChevronRight, Volume2, ArrowRight, Lock, Scroll, Bell, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useVoice } from './hooks/useVoice';
 
@@ -138,6 +138,40 @@ export default function Dashboard() {
         </div>
         <div className="text-[8rem] md:text-[10rem] drop-shadow-2xl opacity-20">💰</div>
       </motion.div>
+
+      {/* Awareness Lab Section - Standalone */}
+      <div className="space-y-6 md:space-y-8 bg-khadi/50 p-6 md:p-10 rounded-[2.5rem] border-4 border-wood/10 shadow-inner">
+        <div className="flex items-center gap-4 px-4">
+          <div className="w-4 h-8 bg-terracotta rounded-full" />
+          <h2 className="text-2xl md:text-3xl font-black text-wood tracking-tight">
+            Advanced Awareness Lab
+          </h2>
+        </div>
+        
+        <Link to="/awareness-lab" className="group block">
+          <motion.div
+            whileHover={{ y: -5 }}
+            className="slate-card p-8 md:p-10 bg-white border-brass/30 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 w-32 h-32 bg-brass/5 rounded-full -mr-16 -mt-16" />
+            
+            <div className="flex flex-col md:flex-row items-center gap-8 relative z-10 text-center md:text-left">
+              <div className="w-20 h-20 bg-brass rounded-2xl flex items-center justify-center text-white shadow-xl shadow-brass/20 border-4 border-white/20 shrink-0">
+                <Search size={40} />
+              </div>
+              <div>
+                <h4 className="font-bold text-3xl text-wood group-hover:text-terracotta transition-colors mb-2">Deepfake Recognition Lab</h4>
+                <p className="text-lg text-wood/50 font-serif italic">Can you spot what feels off in synthetic media?</p>
+              </div>
+            </div>
+
+            <div className="premium-button button-gold px-12 py-5 shadow-xl shadow-gold/20 relative z-10 w-full md:w-auto">
+              Enter Lab
+              <ArrowRight size={24} />
+            </div>
+          </motion.div>
+        </Link>
+      </div>
 
       {/* Learning Journey - The Library Shelf */}
       <div className="space-y-6 md:space-y-8">

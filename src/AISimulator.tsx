@@ -148,6 +148,12 @@ export default function AISimulator() {
       return;
     }
 
+    if (!process.env.GEMINI_API_KEY) {
+      setMessages([{ role: 'model', text: "⚠️ API Key is missing. Please add GEMINI_API_KEY to your .env file and restart the server." }]);
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await ai.models.generateContent({
         model: 'gemini-3-flash-preview',
@@ -161,8 +167,10 @@ export default function AISimulator() {
         setMessages([{ role: 'model', text: response.text }]);
       }
     } catch (error: any) {
-      console.error('AI Error:', error);
-      setErrorMsg(error?.message || "An unknown error occurred while contacting AI.");
+      const status = error?.status || error?.response?.status || 'Unknown';
+      const msg = error?.message || 'Network or Authentication issue';
+      console.error(`[AISimulator AI Error] Status: ${status} | Message: ${msg}`, error);
+      setMessages([{ role: 'model', text: `⚠️ AI Error (${status}). ${msg}` }]);
     } finally {
       setLoading(false);
     }

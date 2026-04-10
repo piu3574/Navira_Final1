@@ -20,6 +20,7 @@ import KBCQuiz from './KBCQuiz';
 import Community from './Community';
 import Help from './Help';
 import SettingsPage from './Settings';
+import DeepfakeLab from './DeepfakeLab';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -50,6 +51,7 @@ export default function App() {
             <Route path="/community" element={<ProtectedRoute><Community /></ProtectedRoute>} />
             <Route path="/help" element={<ProtectedRoute><Help /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+            <Route path="/awareness-lab" element={<ProtectedRoute><DeepfakeLab /></ProtectedRoute>} />
           </Routes>
         </Layout>
       </Router>

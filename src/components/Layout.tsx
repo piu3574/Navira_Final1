@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Lock, Scroll, Search, Bell, HelpCircle, Settings, LogOut, Shield } from 'lucide-react';
+import CyberMitraAssistant from './CyberMitraAssistant';
 import { auth, signOut } from '../lib/firebase';
 import { useAuth } from '../AuthContext';
 import { clsx, type ClassValue } from 'clsx';
@@ -120,6 +121,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </main>
+      <CyberMitraAssistant />
     </div>
   );
 }
