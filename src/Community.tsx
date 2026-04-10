@@ -32,24 +32,30 @@ export default function Community() {
       setReports(reportsData);
     });
 
-    // Fetch leaderboard
-    const qLeaderboard = query(
-      collection(db, 'users_public'), 
-      orderBy('quizHighScore', 'desc'),
-      limit(10)
-    );
-    const unsubscribeLeaderboard = onSnapshot(qLeaderboard, (snapshot) => {
-      const leaderboardData = snapshot.docs.map(doc => ({
-        ...doc.data()
-      })) as UserProfile[];
-      setLeaderboard(leaderboardData.filter(u => u.quizHighScore !== undefined));
-    });
+    // Fetch leaderboard only when user is authenticated
+    let unsubscribeLeaderboard = () => {};
+    if (profile) {
+      const qLeaderboard = query(
+        collection(db, 'users_public'), 
+        orderBy('totalPoints', 'desc'),
+        limit(10)
+      );
+      unsubscribeLeaderboard = onSnapshot(qLeaderboard, (snapshot) => {
+        const leaderboardData = snapshot.docs.map(doc => ({
+          uid: doc.id,
+          ...doc.data()
+        })) as UserProfile[];
+        setLeaderboard(leaderboardData);
+      });
+    } else {
+      setLeaderboard([]);
+    }
 
     return () => {
       unsubscribeReports();
       unsubscribeLeaderboard();
     };
-  }, []);
+  }, [profile]);
 
   useEffect(() => {
     if (activeTab === 'reports') {
@@ -276,53 +282,119 @@ export default function Community() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="bg-white rounded-[2.5rem] border-2 border-slate-100 shadow-sm overflow-hidden"
+            className="space-y-6"
           >
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 border-b-2 border-slate-100">
-                    <th className="px-8 py-5 font-black text-slate-500 uppercase tracking-wider text-sm">{t('rank')}</th>
-                    <th className="px-8 py-5 font-black text-slate-500 uppercase tracking-wider text-sm">{t('user')}</th>
-                    <th className="px-8 py-5 font-black text-slate-500 uppercase tracking-wider text-sm text-right">{t('score')}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {leaderboard.map((user, index) => (
-                    <tr key={user.uid} className={cn(
-                      "group transition-colors hover:bg-blue-50/30",
-                      user.uid === profile?.uid && "bg-blue-50/50"
-                    )}>
-                      <td className="px-8 py-6">
-                        <div className="flex items-center gap-3">
-                          {index === 0 && <Medal className="text-amber-400" size={24} />}
-                          {index === 1 && <Medal className="text-slate-400" size={24} />}
-                          {index === 2 && <Medal className="text-amber-700" size={24} />}
-                          {index > 2 && <span className="w-6 text-center font-black text-slate-400">{index + 1}</span>}
-                        </div>
-                      </td>
-                      <td className="px-8 py-6">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 font-black text-xl">
-                            {user.name[0]}
-                          </div>
-                          <div>
-                            <p className="font-black text-slate-900">{user.name}</p>
-                            <p className="text-slate-400 text-xs font-medium">Cyber Guardian</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-8 py-6 text-right">
-                        <div className="flex flex-col items-end">
-                          <span className="text-2xl font-black text-blue-600">{user.quizHighScore}</span>
-                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{t('score')}</span>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-black text-slate-900 mb-2">{t('leaderboard')}</h2>
+              <p className="text-slate-600 text-lg">Top Cyber Guardians</p>
+              {!profile && (
+                <p className="text-amber-600 text-sm mt-2">⚠️ Please sign in to view the leaderboard</p>
+              )}
+              {profile && leaderboard.length === 0 && (
+                <p className="text-blue-600 text-sm mt-4">ℹ️ Complete a simulation or sign in members to appear on the leaderboard!</p>
+              )}
             </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {leaderboard.map((user, index) => {
+                const rank = index + 1;
+                const isTopPerformer = rank === 1;
+                const isRisingStar = rank <= 3;
+                const badgeCount = Math.min(Math.floor(user.totalPoints / 100), 5); // Max 5 badges based on points
+
+                return (
+                  <motion.div
+                    key={user.uid}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className={cn(
+                      "bg-white p-6 rounded-3xl border-2 shadow-lg transition-all hover:scale-105",
+                      rank === 1 && "border-amber-300 bg-gradient-to-br from-amber-50 to-yellow-50 shadow-amber-100",
+                      rank === 2 && "border-slate-300 bg-gradient-to-br from-slate-50 to-gray-50 shadow-slate-100",
+                      rank === 3 && "border-amber-600 bg-gradient-to-br from-amber-50 to-orange-50 shadow-amber-100",
+                      rank > 3 && "border-slate-200 shadow-slate-50",
+                      user.uid === profile?.uid && "ring-4 ring-blue-200"
+                    )}
+                  >
+                    <div className="text-center space-y-4">
+                      {/* Rank and Medal */}
+                      <div className="flex items-center justify-center gap-2">
+                        {rank === 1 && <Trophy className="text-amber-400" size={32} />}
+                        {rank === 2 && <Medal className="text-slate-400" size={32} />}
+                        {rank === 3 && <Medal className="text-amber-700" size={32} />}
+                        {rank > 3 && (
+                          <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center">
+                            <span className="text-2xl font-black text-slate-600">{rank}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Avatar */}
+                      <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-black text-3xl mx-auto shadow-lg">
+                        {user.name[0].toUpperCase()}
+                      </div>
+
+                      {/* Name */}
+                      <div>
+                        <h3 className="text-xl font-black text-slate-900">{user.name}</h3>
+                        <p className="text-slate-500 font-medium">Cyber Guardian</p>
+                      </div>
+
+                      {/* Badges */}
+                      <div className="flex items-center justify-center gap-2">
+                        {isTopPerformer && (
+                          <div className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm font-black flex items-center gap-1">
+                            <Trophy size={14} />
+                            Top Performer
+                          </div>
+                        )}
+                        {isRisingStar && !isTopPerformer && (
+                          <div className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-black flex items-center gap-1">
+                            <ShieldAlert size={14} />
+                            Rising Star
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Reward Indicators */}
+                      <div className="flex items-center justify-center gap-1">
+                        {Array.from({ length: badgeCount }, (_, i) => (
+                          <div key={i} className="w-6 h-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center">
+                            <span className="text-white text-xs font-black">★</span>
+                          </div>
+                        ))}
+                        {badgeCount === 0 && (
+                          <div className="text-slate-400 text-sm font-medium">Keep Learning!</div>
+                        )}
+                      </div>
+
+                      {/* Progress Level */}
+                      <div className="text-center">
+                        <div className="text-slate-500 text-sm font-bold uppercase tracking-wider">Level</div>
+                        <div className="text-2xl font-black text-green-600">
+                          {Math.floor(user.totalPoints / 100) + 1}
+                        </div>
+                      </div>
+
+                      {/* Current User Indicator */}
+                      {user.uid === profile?.uid && (
+                        <div className="bg-green-100 text-green-800 px-4 py-2 rounded-2xl text-sm font-black">
+                          You
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {leaderboard.length === 0 && (
+              <div className="text-center py-12">
+                <Trophy className="text-slate-300 mx-auto mb-4" size={48} />
+                <p className="text-slate-500 text-lg font-medium">No guardians yet. Be the first!</p>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

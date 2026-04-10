@@ -261,11 +261,11 @@ export default function AISimulator() {
           >
             <HelpCircle size={24} />
           </button>
-          <div className="w-20 h-20 bg-brass rounded-3xl flex items-center justify-center text-white mx-auto mb-6 shadow-xl shadow-brass/20 border-4 border-white/20">
+          <div className="w-20 h-20 bg-green-600 rounded-3xl flex items-center justify-center text-white mx-auto mb-6 shadow-xl shadow-green-200 border-4 border-white/20">
             <Search size={40} />
           </div>
-          <h1 className="text-4xl font-bold text-wood mb-4 tracking-tight">AI Scam Simulator</h1>
-          <p className="text-wood/70 text-lg font-serif italic">Test your vigilance against realistic digital threats in a safe environment.</p>
+          <h1 className="text-4xl font-bold text-slate-900 mb-4 tracking-tight">AI Scam Simulator</h1>
+          <p className="text-slate-600 text-lg font-serif italic">Test your vigilance against realistic digital threats in a safe environment.</p>
         </header>
 
         <div className="grid grid-cols-1 gap-6">
@@ -273,13 +273,13 @@ export default function AISimulator() {
             <button
               key={s.id}
               onClick={() => startTest(s)}
-              className="slate-card p-8 text-left flex items-center justify-between group"
+              className="bg-white p-8 text-left flex items-center justify-between group rounded-3xl border-2 border-slate-100 shadow-lg hover:shadow-xl transition-all hover:border-green-200"
             >
               <div>
-                <h3 className="text-2xl font-bold text-wood mb-1">{s.name}</h3>
-                <p className="text-wood/50 font-serif italic">Practice resisting this common scam scenario</p>
+                <h3 className="text-2xl font-bold text-slate-900 mb-1">{s.name}</h3>
+                <p className="text-slate-500 font-serif italic">Practice resisting this common scam scenario</p>
               </div>
-              <div className="w-14 h-14 bg-paper rounded-2xl flex items-center justify-center text-wood/30 group-hover:bg-brass/10 group-hover:text-brass transition-colors shadow-inner">
+              <div className="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 group-hover:bg-green-200 transition-colors">
                 <Send size={24} />
               </div>
             </button>
@@ -290,17 +290,17 @@ export default function AISimulator() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto h-[calc(100vh-12rem)] flex flex-col bg-white rounded-[2rem] border-[8px] border-wood/10 shadow-2xl overflow-hidden">
+    <div className="max-w-2xl mx-auto h-[calc(100vh-12rem)] flex flex-col bg-white rounded-[2rem] border-[8px] border-slate-100 shadow-2xl overflow-hidden">
       {/* Header */}
-      <div className="p-6 border-b-4 border-wood/10 flex items-center justify-between bg-khadi">
+      <div className="p-6 border-b-4 border-slate-100 flex items-center justify-between bg-green-50">
         <div className="flex items-center gap-4">
-          <button onClick={() => setScenario(null)} className="p-3 hover:bg-white rounded-2xl transition-colors border-2 border-transparent hover:border-wood/10">
-            <ArrowLeft size={24} className="text-wood" />
+          <button onClick={() => setScenario(null)} className="p-3 hover:bg-white rounded-2xl transition-colors border-2 border-transparent hover:border-slate-200">
+            <ArrowLeft size={24} className="text-slate-900" />
           </button>
           <div>
-            <h3 className="text-xl font-bold text-wood font-serif">{scenario.name}</h3>
-            <div className="flex items-center gap-2 text-xs text-forest font-bold uppercase tracking-wider">
-              <div className="w-2 h-2 bg-forest rounded-full animate-pulse" />
+            <h3 className="text-xl font-bold text-slate-900 font-serif">{scenario.name}</h3>
+            <div className="flex items-center gap-2 text-xs text-green-600 font-bold uppercase tracking-wider">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
               Secure Simulation
             </div>
           </div>
@@ -308,7 +308,7 @@ export default function AISimulator() {
       </div>
 
       {/* Chat Area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-6 bg-paper/50">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-6 bg-slate-50">
         <AnimatePresence>
           {messages.map((m, i) => (
             <motion.div
@@ -322,27 +322,27 @@ export default function AISimulator() {
             >
               <div className={cn(
                 "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md border-2",
-                m.role === 'user' ? "bg-gold border-wood/20 text-wood" : "bg-white border-wood/10 text-wood/60"
+                m.role === 'user' ? "bg-green-500 border-green-200 text-white" : "bg-white border-slate-200 text-slate-600"
               )}>
                 {m.role === 'user' ? <User size={20} /> : <Bot size={20} />}
               </div>
               <div className={cn(
                 "px-6 py-4 rounded-[1.2rem] text-base leading-relaxed shadow-sm border-2",
-                m.role === 'user' ? "bg-gold border-wood/10 text-wood rounded-br-none" : "bg-white border-wood/5 text-wood rounded-bl-none"
+                m.role === 'user' ? "bg-green-500 border-green-200 text-white rounded-br-none" : "bg-white border-slate-100 text-slate-900 rounded-bl-none"
               )}>
                 {m.text}
               </div>
             </motion.div>
           ))}
           {loading && !testEnded && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-3 text-wood/40 text-sm font-bold px-12">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-3 text-slate-400 text-sm font-bold px-12">
               <RefreshCw size={16} className="animate-spin" />
               AI is typing...
             </motion.div>
           )}
 
           {errorMsg && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-terracotta/10 border-2 border-terracotta text-terracotta rounded-2xl text-center font-bold">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-red-50 border-2 border-red-200 text-red-700 rounded-2xl text-center font-bold">
               {errorMsg}
             </motion.div>
           )}
@@ -352,35 +352,35 @@ export default function AISimulator() {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white border-4 border-turmeric/30 p-10 rounded-[2.5rem] text-center space-y-8 shadow-2xl"
+            className="bg-white border-4 border-green-200 p-10 rounded-[2.5rem] text-center space-y-8 shadow-2xl"
           >
-            <div className="w-24 h-24 bg-terracotta rounded-full flex items-center justify-center text-white mx-auto shadow-lg border-4 border-white">
+            <div className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center text-white mx-auto shadow-lg border-4 border-white">
               <Trophy size={48} />
             </div>
             <div>
-              <h4 className="text-3xl font-black text-wood mb-2">Test Complete!</h4>
-              <p className="text-wood/50 text-lg">Here is how you performed</p>
+              <h4 className="text-3xl font-black text-slate-900 mb-2">Test Complete!</h4>
+              <p className="text-slate-600 text-lg">Here is how you performed</p>
             </div>
             
             <div className="flex flex-col items-center">
-              <div className="text-7xl font-black text-terracotta mb-2">{score}</div>
-              <div className="text-sm font-bold text-wood/40 uppercase tracking-[0.2em]">Resistance Score</div>
+              <div className="text-7xl font-black text-green-600 mb-2">{score}</div>
+              <div className="text-sm font-bold text-slate-400 uppercase tracking-[0.2em]">Resistance Score</div>
             </div>
 
-            <div className="bg-aangan-bg p-6 rounded-3xl text-wood/80 leading-relaxed italic text-lg border-2 border-wood/5">
+            <div className="bg-green-50 p-6 rounded-3xl text-slate-700 leading-relaxed italic text-lg border-2 border-green-100">
               "{feedback}"
             </div>
 
             <div className="flex gap-4">
               <button
                 onClick={() => startTest(scenario)}
-                className="flex-1 bg-wood/5 text-wood py-5 rounded-2xl font-bold hover:bg-wood/10 transition-colors border-2 border-wood/10"
+                className="flex-1 bg-slate-100 text-slate-700 py-5 rounded-2xl font-bold hover:bg-slate-200 transition-colors border-2 border-slate-200"
               >
                 Try Again
               </button>
               <button
                 onClick={() => setScenario(null)}
-                className="flex-1 bg-terracotta text-white py-5 rounded-2xl font-bold hover:bg-terracotta/90 transition-all shadow-lg shadow-terracotta/20"
+                className="flex-1 bg-green-600 text-white py-5 rounded-2xl font-bold hover:bg-green-700 transition-all shadow-lg shadow-green-200"
               >
                 Finish
               </button>
@@ -391,7 +391,7 @@ export default function AISimulator() {
 
       {/* Input Area - Voice First */}
       {!testEnded && (
-        <div className="p-4 bg-white border-t-4 border-wood/10">
+        <div className="p-4 bg-white border-t-4 border-slate-100">
           <div className="flex flex-col items-center gap-3">
             <div className="flex items-center gap-4 w-full">
               <div className="relative shrink-0">
@@ -401,7 +401,7 @@ export default function AISimulator() {
                       initial={{ scale: 0.8, opacity: 0 }}
                       animate={{ scale: 1.5, opacity: 1 }}
                       exit={{ scale: 2, opacity: 0 }}
-                      className="absolute inset-0 rounded-full bg-turmeric/20 -z-10"
+                      className="absolute inset-0 rounded-full bg-green-200 -z-10"
                       style={{ animation: 'ripple 2s infinite' }}
                     />
                   )}
@@ -411,8 +411,8 @@ export default function AISimulator() {
                   className={cn(
                     "w-14 h-14 rounded-full flex items-center justify-center transition-all duration-500 shadow-lg border-4",
                     isListening 
-                      ? "bg-terracotta border-white text-white scale-110" 
-                      : "bg-gold border-wood/20 text-wood hover:scale-105"
+                      ? "bg-green-600 border-white text-white scale-110" 
+                      : "bg-green-100 border-green-300 text-green-600 hover:scale-105"
                   )}
                 >
                   {isListening ? <MicOff size={22} /> : <Mic size={22} />}
@@ -425,13 +425,13 @@ export default function AISimulator() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
                 placeholder={isListening ? "Listening... Speak now" : "Type or speak your response..."}
-                className="flex-1 bg-paper border-2 border-wood/10 rounded-2xl px-5 py-3 focus:outline-none focus:border-brass transition-all text-wood font-medium text-sm"
+                className="flex-1 bg-slate-50 border-2 border-slate-200 rounded-2xl px-5 py-3 focus:outline-none focus:border-green-400 transition-all text-slate-900 font-medium text-sm"
                 disabled={loading}
               />
               <button
                 onClick={sendMessage}
                 disabled={loading || !input.trim()}
-                className="w-12 h-12 bg-forest text-white rounded-2xl flex items-center justify-center hover:bg-forest/90 disabled:opacity-50 transition-all shadow-lg shadow-forest/20 shrink-0"
+                className="w-12 h-12 bg-green-600 text-white rounded-2xl flex items-center justify-center hover:bg-green-700 disabled:opacity-50 transition-all shadow-lg shadow-green-200 shrink-0"
               >
                 <Send size={20} />
               </button>

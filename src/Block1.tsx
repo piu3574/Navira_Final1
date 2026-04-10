@@ -15,10 +15,20 @@ export default function Block1() {
   const [callAccepted, setCallAccepted] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [result, setResult] = useState<'success' | 'fail' | null>(null);
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [quizAnswers, setQuizAnswers] = useState<{[key: string]: 'real' | 'fake'}>({});
+  const [quizFeedback, setQuizFeedback] = useState<{[key: string]: string}>({});
   
   const navigate = useNavigate();
   const { profile, t } = useAuth();
   const { speak } = useVoice();
+
+  const quizItems = [
+    { id: '1', text: 'Bank calls you asking for OTP to update KYC', type: 'fake', reason: 'Real banks never call asking for OTP. They may send SMS, but never ask you to share it over phone.' },
+    { id: '2', text: 'You call bank helpline yourself to report issue', type: 'real', reason: 'Always contact your bank directly using the official number on their website or card.' },
+    { id: '3', text: 'Someone offers lottery winnings via phone call', type: 'fake', reason: 'No legitimate lottery or government scheme asks you to pay fees to claim winnings.' },
+    { id: '4', text: 'Police visits your home in person for investigation', type: 'real', reason: 'Real police always show official ID and conduct investigations in person, never over phone.' }
+  ];
 
   useEffect(() => {
     if (step === 1) {
@@ -55,6 +65,7 @@ export default function Block1() {
       setResult('success');
       speak("Well done! You protected your money! Real banks never ask for OTP, PIN, or password.");
     }
+    setTimeout(() => setShowQuiz(true), 2000);
   };
 
   const completeBlock = async () => {
@@ -67,6 +78,14 @@ export default function Block1() {
         'progress.block2': profile.progress.block2 === 'locked' ? 'in-progress' : profile.progress.block2,
         badges: Array.from(new Set([...profile.badges, 'otp-safety']))
       });
+
+      // Update public leaderboard
+      const publicRef = doc(db, 'users_public', profile.uid);
+      await updateDoc(publicRef, {
+        totalPoints: increment(100),
+        updatedAt: new Date().toISOString()
+      });
+
       navigate('/learn'); // Go back to learn to see progress
     } else {
       // Reset
@@ -101,12 +120,30 @@ export default function Block1() {
               exit={{ opacity: 0, x: -20 }}
               className="flex-1 flex flex-col justify-center text-center space-y-6"
             >
-              <div className="text-6xl mb-4">🏦</div>
-              <h2 className="text-2xl font-bold text-slate-900">Block 1: Bank Call & OTP Safety</h2>
-              <p className="text-slate-600">You will practice setting up a UPI PIN safely. Remember: This is practice. No real money involved.</p>
+              <div className="bg-green-50 p-6 rounded-3xl border-2 border-green-100">
+                <div className="flex items-center gap-3 text-green-600 mb-2">
+                  <ShieldCheck size={24} />
+                  <span className="font-black">Instructions</span>
+                </div>
+                <p className="text-slate-800 font-bold text-lg">
+                  1. Set a strong 4-digit UPI PIN (avoid easy numbers like 1234)<br/>
+                  2. You'll receive a call from "SBI" asking for OTP<br/>
+                  3. Choose wisely - real banks never ask for OTP over phone<br/>
+                  4. Use voice guidance if needed
+                </p>
+              </div>
+              <div className="bg-blue-50 p-6 rounded-3xl border-2 border-blue-100">
+                <div className="flex items-center gap-3 text-blue-600 mb-2">
+                  <AlertTriangle size={24} />
+                  <span className="font-black">Scenario</span>
+                </div>
+                <p className="text-slate-800 font-bold text-lg">
+                  You just set up UPI on your phone. Suddenly, you get a call from "SBI Customer Care" saying your KYC is incomplete and you need to share an OTP to avoid account block.
+                </p>
+              </div>
               <button
                 onClick={() => setStep(2)}
-                className="bg-blue-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-blue-100"
+                className="bg-green-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-green-100 hover:bg-green-700 transition-all"
               >
                 Start Simulation
               </button>
@@ -121,7 +158,7 @@ export default function Block1() {
               exit={{ opacity: 0, x: -20 }}
               className="flex-1 flex flex-col"
             >
-              <div className="bg-blue-600 -mx-6 -mt-6 p-6 text-white mb-6">
+              <div className="bg-green-600 -mx-6 -mt-6 p-6 text-white mb-6">
                 <h3 className="font-bold">Mock UPI App</h3>
                 <div className="mt-4">
                   <span className="text-sm opacity-80">Balance</span>
@@ -133,7 +170,7 @@ export default function Block1() {
                 <h4 className="font-bold text-slate-900">Create Your 4-Digit UPI PIN</h4>
                 <div className="flex justify-center gap-4">
                   {[0, 1, 2, 3].map(i => (
-                    <div key={i} className="w-12 h-16 bg-slate-100 rounded-xl flex items-center justify-center text-2xl font-bold border-2 border-transparent focus-within:border-blue-500">
+                    <div key={i} className="w-12 h-16 bg-slate-100 rounded-xl flex items-center justify-center text-2xl font-bold border-2 border-transparent focus-within:border-green-500">
                       {pin[i] ? '●' : ''}
                     </div>
                   ))}
@@ -230,7 +267,7 @@ export default function Block1() {
             </motion.div>
           )}
 
-          {result && (
+          {result && !showQuiz && (
             <motion.div
               key="result"
               initial={{ scale: 0.9, opacity: 0 }}
@@ -259,13 +296,98 @@ export default function Block1() {
                   </div>
                 </>
               )}
+            </motion.div>
+          )}
 
-              <button
-                onClick={completeBlock}
-                className="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold text-lg mt-8"
-              >
-                {result === 'success' ? t('continue') : 'Try Again'}
-              </button>
+          {showQuiz && (
+            <motion.div
+              key="quiz"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex-1 flex flex-col space-y-6"
+            >
+              <div className="text-center">
+                <h2 className="text-2xl font-black text-slate-900">Quick Quiz</h2>
+                <p className="text-slate-600">Drag each scenario to Real or Fake</p>
+              </div>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-4 text-center">
+                    <div className="text-green-600 font-black text-lg">REAL</div>
+                    <div className="min-h-[120px] space-y-2">
+                      {quizItems.filter(item => quizAnswers[item.id] === 'real').map(item => (
+                        <div key={item.id} className="bg-white p-2 rounded-lg text-sm font-medium">
+                          {item.text}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-4 text-center">
+                    <div className="text-red-600 font-black text-lg">FAKE</div>
+                    <div className="min-h-[120px] space-y-2">
+                      {quizItems.filter(item => quizAnswers[item.id] === 'fake').map(item => (
+                        <div key={item.id} className="bg-white p-2 rounded-lg text-sm font-medium">
+                          {item.text}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {quizItems.filter(item => !quizAnswers[item.id]).map(item => (
+                    <div key={item.id} className="bg-slate-50 p-3 rounded-lg flex justify-between items-center">
+                      <span className="text-sm font-medium">{item.text}</span>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => {
+                            setQuizAnswers(prev => ({ ...prev, [item.id]: 'real' }));
+                            if (item.type === 'real') {
+                              setQuizFeedback(prev => ({ ...prev, [item.id]: `✅ Correct! ${item.reason}` }));
+                            } else {
+                              setQuizFeedback(prev => ({ ...prev, [item.id]: `❌ Wrong! ${item.reason}` }));
+                            }
+                          }}
+                          className="bg-green-500 text-white px-3 py-1 rounded text-sm font-bold"
+                        >
+                          Real
+                        </button>
+                        <button
+                          onClick={() => {
+                            setQuizAnswers(prev => ({ ...prev, [item.id]: 'fake' }));
+                            if (item.type === 'fake') {
+                              setQuizFeedback(prev => ({ ...prev, [item.id]: `✅ Correct! ${item.reason}` }));
+                            } else {
+                              setQuizFeedback(prev => ({ ...prev, [item.id]: `❌ Wrong! ${item.reason}` }));
+                            }
+                          }}
+                          className="bg-red-500 text-white px-3 py-1 rounded text-sm font-bold"
+                        >
+                          Fake
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {Object.keys(quizFeedback).length > 0 && (
+                  <div className="bg-blue-50 p-4 rounded-2xl space-y-2">
+                    {Object.entries(quizFeedback).map(([id, feedback]) => (
+                      <p key={id} className="text-blue-800 text-sm font-medium">{feedback}</p>
+                    ))}
+                  </div>
+                )}
+
+                {Object.keys(quizAnswers).length === quizItems.length && (
+                  <button
+                    onClick={completeBlock}
+                    className="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold text-lg"
+                  >
+                    Complete Lesson
+                  </button>
+                )}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

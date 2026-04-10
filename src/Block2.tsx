@@ -13,10 +13,20 @@ export default function Block2() {
   const [showPin, setShowPin] = useState(false);
   const [pin, setPin] = useState('');
   const [result, setResult] = useState<'success' | 'scam' | null>(null);
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [quizAnswers, setQuizAnswers] = useState<{[key: string]: 'real' | 'fake'}>({});
+  const [quizFeedback, setQuizFeedback] = useState<{[key: string]: string}>({});
   
   const navigate = useNavigate();
   const { profile, t } = useAuth();
   const { speak } = useVoice();
+
+  const quizItems = [
+    { id: '1', text: 'Utility company sends payment link via SMS', type: 'real', reason: 'Legitimate companies may send payment reminders via SMS with official links.' },
+    { id: '2', text: 'Someone calls demanding immediate payment via UPI', type: 'fake', reason: 'Real utility companies never call demanding immediate payment via personal UPI IDs.' },
+    { id: '3', text: 'You pay bill through official app or website', type: 'real', reason: 'Always use official apps or websites for bill payments to stay safe.' },
+    { id: '4', text: 'Official threatens disconnection unless paid now', type: 'fake', reason: 'Legitimate companies give proper notice periods, never threaten immediate disconnection.' }
+  ];
 
   useEffect(() => {
     speak("Block 2: UPI and Payment Scams. You receive a message saying your electricity will be cut tonight unless you pay immediately via UPI.");
@@ -25,8 +35,7 @@ export default function Block2() {
   const handlePinSubmit = async () => {
     if (pin.length === 4) {
       setResult('scam');
-      speak("Oh no! You entered your PIN for a fake payment. Real officials never ask for payment via personal UPI links for utility bills.");
-    }
+      speak("Oh no! You entered your PIN for a fake payment. Real officials never ask for payment via personal UPI links for utility bills.");      setTimeout(() => setShowQuiz(true), 2000);    }
   };
 
   const completeBlock = async () => {
@@ -38,6 +47,14 @@ export default function Block2() {
         'progress.block3': 'in-progress',
         badges: Array.from(new Set([...profile.badges, 'upi-safe']))
       });
+
+      // Update public leaderboard
+      const publicRef = doc(db, 'users_public', profile.uid);
+      await updateDoc(publicRef, {
+        totalPoints: increment(100),
+        updatedAt: new Date().toISOString()
+      });
+
       navigate('/learn');
     }
   };
@@ -63,19 +80,31 @@ export default function Block2() {
         <div className="p-8 space-y-8 min-h-[500px] flex flex-col">
           {step === 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6 flex-1">
-              <div className="bg-blue-50 p-6 rounded-3xl border-2 border-blue-100">
-                <div className="flex items-center gap-3 text-blue-600 mb-2">
-                  <Smartphone size={24} />
-                  <span className="font-black">New Message</span>
+              <div className="bg-green-50 p-6 rounded-3xl border-2 border-green-100">
+                <div className="flex items-center gap-3 text-green-600 mb-2">
+                  <ShieldCheck size={24} />
+                  <span className="font-black">Instructions</span>
                 </div>
                 <p className="text-slate-800 font-bold text-lg">
-                  "Dear Consumer, your electricity connection will be disconnected tonight at 9:30 PM because your previous month's bill was not updated. Please contact our officer at 9876543210 immediately."
+                  1. You'll receive a message about electricity bill payment<br/>
+                  2. Choose to call the number or report as spam<br/>
+                  3. Real officials never demand immediate payment via UPI<br/>
+                  4. Use voice guidance if needed
+                </p>
+              </div>
+              <div className="bg-blue-50 p-6 rounded-3xl border-2 border-blue-100">
+                <div className="flex items-center gap-3 text-blue-600 mb-2">
+                  <AlertTriangle size={24} />
+                  <span className="font-black">Scenario</span>
+                </div>
+                <p className="text-slate-800 font-bold text-lg">
+                  You receive a threatening message saying your electricity will be cut tonight unless you pay immediately via UPI to an unofficial number.
                 </p>
               </div>
               <div className="space-y-4">
                 <button
                   onClick={() => setStep(1)}
-                  className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-xl hover:bg-blue-700 transition-all"
+                  className="w-full bg-green-600 text-white py-5 rounded-2xl font-black text-xl hover:bg-green-700 transition-all"
                 >
                   Call the "Officer"
                 </button>
@@ -107,8 +136,11 @@ export default function Block2() {
                 "Hello, this is the Electricity Board. Your bill of ₹5,000 is pending. I am sending you a payment link. Pay now or power will be cut in 10 minutes."
               </div>
               <button
-                onClick={() => setStep(2)}
-                className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-xl hover:bg-blue-700 transition-all"
+                onClick={() => {
+                  speak("Wrong! Real utility companies don't demand immediate payment via unofficial links. This is a scam.");
+                  setResult('scam');
+                }}
+                className="w-full bg-green-600 text-white py-5 rounded-2xl font-black text-xl hover:bg-green-700 transition-all"
               >
                 Open Payment Link
               </button>
@@ -174,7 +206,7 @@ export default function Block2() {
             </motion.div>
           )}
 
-          {result && (
+          {result && !showQuiz && (
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-6 flex-1 flex flex-col justify-center">
               <div className={cn(
                 "w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4",
@@ -190,12 +222,97 @@ export default function Block2() {
                   ? "Great job! You recognized the threat and didn't fall for the pressure tactic."
                   : "You lost ₹5,000. Remember: Never enter your UPI PIN to pay for bills via links sent on SMS or WhatsApp."}
               </p>
-              <button
-                onClick={completeBlock}
-                className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-xl hover:bg-slate-800 transition-all"
-              >
-                Continue
-              </button>
+            </motion.div>
+          )}
+
+          {showQuiz && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex-1 flex flex-col space-y-6"
+            >
+              <div className="text-center">
+                <h2 className="text-2xl font-black text-slate-900">Quick Quiz</h2>
+                <p className="text-slate-600">Classify each scenario as Real or Fake</p>
+              </div>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-4 text-center">
+                    <div className="text-green-600 font-black text-lg">REAL</div>
+                    <div className="min-h-[120px] space-y-2">
+                      {quizItems.filter(item => quizAnswers[item.id] === 'real').map(item => (
+                        <div key={item.id} className="bg-white p-2 rounded-lg text-sm font-medium">
+                          {item.text}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-4 text-center">
+                    <div className="text-red-600 font-black text-lg">FAKE</div>
+                    <div className="min-h-[120px] space-y-2">
+                      {quizItems.filter(item => quizAnswers[item.id] === 'fake').map(item => (
+                        <div key={item.id} className="bg-white p-2 rounded-lg text-sm font-medium">
+                          {item.text}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {quizItems.filter(item => !quizAnswers[item.id]).map(item => (
+                    <div key={item.id} className="bg-slate-50 p-3 rounded-lg flex justify-between items-center">
+                      <span className="text-sm font-medium">{item.text}</span>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => {
+                            setQuizAnswers(prev => ({ ...prev, [item.id]: 'real' }));
+                            if (item.type === 'real') {
+                              setQuizFeedback(prev => ({ ...prev, [item.id]: `✅ Correct! ${item.reason}` }));
+                            } else {
+                              setQuizFeedback(prev => ({ ...prev, [item.id]: `❌ Wrong! ${item.reason}` }));
+                            }
+                          }}
+                          className="bg-green-500 text-white px-3 py-1 rounded text-sm font-bold"
+                        >
+                          Real
+                        </button>
+                        <button
+                          onClick={() => {
+                            setQuizAnswers(prev => ({ ...prev, [item.id]: 'fake' }));
+                            if (item.type === 'fake') {
+                              setQuizFeedback(prev => ({ ...prev, [item.id]: `✅ Correct! ${item.reason}` }));
+                            } else {
+                              setQuizFeedback(prev => ({ ...prev, [item.id]: `❌ Wrong! ${item.reason}` }));
+                            }
+                          }}
+                          className="bg-red-500 text-white px-3 py-1 rounded text-sm font-bold"
+                        >
+                          Fake
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {Object.keys(quizFeedback).length > 0 && (
+                  <div className="bg-blue-50 p-4 rounded-2xl space-y-2">
+                    {Object.entries(quizFeedback).map(([id, feedback]) => (
+                      <p key={id} className="text-blue-800 text-sm font-medium">{feedback}</p>
+                    ))}
+                  </div>
+                )}
+
+                {Object.keys(quizAnswers).length === quizItems.length && (
+                  <button
+                    onClick={completeBlock}
+                    className="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold text-lg"
+                  >
+                    Complete Lesson
+                  </button>
+                )}
+              </div>
             </motion.div>
           )}
         </div>
